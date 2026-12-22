@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ดูดวงชื่อ-วันเกิด</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg1:#1a0b2e;--bg2:#2d1457;--gold:#f5c96a;--gold2:#ffe7a8;--text:#f3ecff;--muted:#bfaee0;--card:rgba(255,255,255,.07);--line:rgba(245,201,106,.35);--bad:#ff7b8a;--good:#7be3a6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Kanit',sans-serif;font-weight:300;color:var(--text);min-height:100vh;
+    background:radial-gradient(circle at 20% 0%,#4a1f8a 0%,transparent 45%),radial-gradient(circle at 90% 30%,#3b1366 0%,transparent 40%),linear-gradient(180deg,var(--bg1),var(--bg2));
+    background-attachment:fixed;padding:18px 16px 40px}
+  .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 10%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff7,transparent),radial-gradient(1px 1px at 85% 75%,#fff8,transparent),radial-gradient(1px 1px at 25% 85%,#fff6,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#ffe7a8aa,transparent);z-index:-1}
+  .wrap{max-width:480px;margin:0 auto}
+  h1{text-align:center;font-weight:600;font-size:26px;color:var(--gold);letter-spacing:.5px;text-shadow:0 0 18px #f5c96a55}
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 18px}
+  .moon{text-align:center;font-size:44px;filter:drop-shadow(0 0 14px #f5c96a88)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+  label{display:block;font-size:14px;color:var(--gold2);margin:10px 0 6px}
+  input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:var(--text);font-family:inherit;font-size:16px;outline:none}
+  select option{background:#2d1457;color:#fff}
+  input:focus,select:focus{border-color:var(--gold)}
+  .row{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:8px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  button.main{width:100%;margin-top:18px;padding:14px;border:none;border-radius:14px;font-family:inherit;font-size:18px;font-weight:600;color:#2a1300;cursor:pointer;
+    background:linear-gradient(135deg,#ffe7a8,#f5c96a 50%,#d89b2b);box-shadow:0 6px 20px #f5c96a44}
+  button.ghost{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--gold2);font-family:inherit;font-size:16px;cursor:pointer}
+  .err{color:var(--bad);font-size:14px;margin-top:10px;text-align:center;min-height:18px}
+  #result{display:none}
+  .sec-title{font-weight:600;color:var(--gold);font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .big{font-size:42px;font-weight:600;color:var(--gold2);text-align:center;line-height:1.1}
+  .badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:400}
+  .b-vgood{background:#7be3a633;color:var(--good);border:1px solid #7be3a688}
+  .b-good{background:#9fd8ff22;color:#9fd8ff;border:1px solid #9fd8ff77}
+  .b-mid{background:#ffffff18;color:#ddd;border:1px solid #ffffff44}
+  .b-bad{background:#ff7b8a22;color:var(--bad);border:1px solid #ff7b8a77}
+  .center{text-align:center}
+  p.t{font-size:15px;line-height:1.65;margin-top:8px}
+  .nums{display:flex;justify-content:space-around;margin:6px 0 4px}
+  .nums div{text-align:center}
+  .nums b{display:block;font-size:26px;color:var(--gold2);font-weight:600}
+  .nums span{font-size:12px;color:var(--muted)}
+  .letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+  .ch{min-width:34px;padding:4px 6px;border-radius:8px;background:#ffffff14;text-align:center;font-size:18px}
+  .ch small{display:block;font-size:11px;color:var(--muted)}
+  .ch.kk{background:#ff7b8a33;border:1px solid var(--bad)}
+  .colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .chip{display:flex;align-items:center;gap:6px;font-size:14px;background:#ffffff10;padding:4px 10px 4px 4px;border-radius:99px}
+  .dot{width:20px;height:20px;border-radius:50%;border:1px solid #fff6}
+  .score{height:12px;border-radius:99px;background:#ffffff18;overflow:hidden;margin:10px 0 4px}
+  .score i{display:block;height:100%;background:linear-gradient(90deg,#d89b2b,#ffe7a8);border-radius:99px;transition:width 1.2s ease}
+  .mlist{list-style:none;margin-top:6px}
+  .mlist li{font-size:15px;line-height:1.6;padding:8px 0;border-bottom:1px dashed #ffffff22}
+  .mlist li:last-child{border-bottom:none}
+  .mlist b{color:var(--gold2);font-weight:400}
+  .warn li{color:#ffd0d6}
+  .dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .dt{padding:3px 9px;border-radius:8px;font-size:14px;background:#ffffff14}
+  .dt.g{background:#7be3a622;color:var(--good);border:1px solid #7be3a666}
+  .dt.w{background:#9fd8ff1c;color:#9fd8ff;border:1px solid #9fd8ff66}
+  .dt.r{background:#ff7b8a22;color:var(--bad);border:1px solid #ff7b8a66}
+  .lotto{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+  .ball{min-width:64px;padding:10px 12px;border-radius:16px;text-align:center;font-size:30px;font-weight:600;color:#2a1300;
+    background:radial-gradient(circle at 30% 25%,#fff6d6,#f5c96a 55%,#c9871c);box-shadow:0 4px 14px #f5c96a55;letter-spacing:2px}
+  .ball.s{font-size:24px;min-width:52px;background:radial-gradient(circle at 30% 25%,#ffffff,#d9c8ff 55%,#8d6ad8);color:#1a0b2e}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+  .fade{animation:fade .6s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <a href="temples15.html" style="display:inline-block;margin-bottom:6px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);color:var(--gold2);text-decoration:none;font-size:14px">🙏 กลับไปไหว้พระ 9 วัด</a>
+  <div class="moon">🔮</div>
+  <h1>ดูดวงชื่อ-วันเกิด</h1>
+  <div class="sub">เลขศาสตร์ · ทักษา · ดวงวันเกิด · เลขชีวิต · ราศี</div>
+
+  <!-- ฟอร์มกรอกข้อมูล -->
+  <div id="form" class="card">
+    <label>ชื่อจริง (ภาษาไทย)</label>
+    <input id="fname" placeholder="เช่น สมหวัง" autocomplete="off">
+    <label>นามสกุล (ภาษาไทย)</label>
+    <input id="lname" placeholder="เช่น จงเจริญ" autocomplete="off">
+    <label>วันเดือนปีเกิด</label>
+    <div class="row">
+      <select id="dd"></select>
+      <select id="mm"></select>
+      <select id="yy"></select>
+    </div>
+    <label>เวลาเกิด</label>
+    <select id="tt">
+      <option value="day">ไม่ทราบ / กลางวัน (06:00–17:59)</option>
+      <option value="eve">กลางคืน (18:00–23:59)</option>
+      <option value="dawn">หลังเที่ยงคืน (00:00–05:59)</option>
+    </select>
+    <div class="hint">ตามหลักโหราศาสตร์ไทย วันใหม่เริ่มตอน 6 โมงเช้า คนที่เกิดหลังเที่ยงคืนจึงนับเป็นวันก่อนหน้า</div>
+    <button class="main" onclick="go()">✨ ดูดวงเลย</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <!-- ผลลัพธ์ -->
+  <div id="result"></div>
+</div>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const BOT_LINK = "https://t.me/watmakham_bot"; // ← เปลี่ยนเป็นลิงก์บอทของคุณ
+
+/* ===== Telegram ===== */
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor('#1a0b2e'); tg.setBackgroundColor('#1a0b2e'); }catch(e){} }
+
+/* ===== ตัวเลือกวันเดือนปี ===== */
+const MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const dd = document.getElementById('dd'), mm = document.getElementById('mm'), yy = document.getElementById('yy');
+dd.innerHTML = '<option value="">วันที่</option>' + Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('');
+mm.innerHTML = '<option value="">เดือน</option>' + MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+const thisBE = new Date().getFullYear() + 543;
+let yo = '<option value="">ปี พ.ศ.</option>';
+for (let y = thisBE; y >= 2470; y--) yo += `<option>${y}</option>`;
+yy.innerHTML = yo;
+
+/* ===== ค่าตัวอักษร เลขศาสตร์ไทย ===== */
+const TH_VAL = {1:"กดถทภฤาำุ่",2:"ขชงบปเแู้ฃ",3:"ฆตฑฒ๋",4:"คธญรษะโัิฅ",5:"ฉณฌนมหฎฮฬึ",6:"จลวอใ",7:"ซศสีื๊",8:"ยผฝพฟ็",9:"ฏฐไ์"};
+const VAL = {};
+for (const n in TH_VAL) for (const c of TH_VAL[n]) VAL[c] = +n;
+
+/* ===== ทักษา: อักษรกาลกิณีตามวันเกิด ===== */
+const KALAKINI = {
+  sun:  "ศษสหฬฮ",
+  mon:  "อะาิีึืุูเแโใไำัๅฤฦ",   // สระทั้งหมด
+  tue:  "กขฃคฅฆง",
+  wed:  "จฉชซฌญ",
+  wedn: "บปผฝพฟภม",
+  thu:  "ดตถทธน",
+  fri:  "ยรลว",
+  sat:  "ฎฏฐฑฒณ"
+};
+
+/* ===== ข้อมูลวันเกิด ===== */
+const DAYS = {
+  sun: {name:"วันอาทิตย์", planet:"อาทิตย์ (๑)", color:"#e53935", lucky:[["แดง","#e53935"],["เขียว","#2e7d32"]], bad:[["ฟ้า","#64b5f6"],["น้ำเงิน","#1e3a8a"]],
+        text:"มีความเป็นผู้นำ ทะนงในศักดิ์ศรี ใจกว้าง รักอิสระ ชอบทำอะไรด้วยตัวเอง คนรอบข้างมักให้ความเคารพ ข้อควรระวังคือความใจร้อนและถือตัว"},
+  mon: {name:"วันจันทร์", planet:"จันทร์ (๒)", color:"#fdd835", lucky:[["เหลือง","#fdd835"],["ขาว","#ffffff"]], bad:[["แดง","#e53935"]],
+        text:"อ่อนโยน มีเสน่ห์ เจ้าเสน่ห์ทางคำพูด ช่างสังเกต รักสวยรักงาม เข้ากับคนง่าย ข้อควรระวังคือความอ่อนไหวและคิดมาก"},
+  tue: {name:"วันอังคาร", planet:"อังคาร (๓)", color:"#ec407a", lucky:[["ชมพู","#ec407a"],["ม่วง","#7e57c2"]], bad:[["เหลือง","#fdd835"],["ขาว","#ffffff"]],
+        text:"ขยัน กล้าได้กล้าเสีย ใจสู้ ไม่ยอมแพ้ใคร ทำอะไรทำจริง ข้อควรระวังคือความใจร้อนและพูดตรงจนคนอื่นน้อยใจ"},
+  wed: {name:"วันพุธ (กลางวัน)", planet:"พุธ (๔)", color:"#43a047", lucky:[["เขียว","#43a047"],["เหลือง","#fdd835"]], bad:[["ชมพู","#ec407a"]],
+        text:"ฉลาดพูด ช่างเจรจา หัวการค้า มีไหวพริบ เพื่อนเยอะ ข้อควรระวังคือความลังเลและเปลี่ยนใจง่าย"},
+  wedn:{name:"วันพุธ (กลางคืน)", planet:"ราหู (๘)", color:"#424242", lucky:[["เทา","#9e9e9e"],["ดำ","#212121"]], bad:[["เหลือง","#fdd835"],["ส้ม","#fb8c00"]],
+        text:"กล้าคิดนอกกรอบ มีความลึกลับน่าค้นหา ชอบความท้าทาย ใจถึง มักมีโชคแบบคาดไม่ถึง ข้อควรระวังคือการลุ่มหลงและความเสี่ยงเกินตัว"},
+  thu: {name:"วันพฤหัสบดี", planet:"พฤหัสบดี (๕)", color:"#fb8c00", lucky:[["ส้ม","#fb8c00"],["เขียว","#43a047"]], bad:[["ม่วง","#7e57c2"],["ดำ","#212121"]],
+        text:"มีปัญญา รักความรู้ มีหลักการ ผู้ใหญ่เมตตา เหมาะเป็นครูหรือที่ปรึกษา ข้อควรระวังคือความดื้อและยึดความคิดตัวเอง"},
+  fri: {name:"วันศุกร์", planet:"ศุกร์ (๖)", color:"#42a5f5", lucky:[["ฟ้า","#42a5f5"],["ชมพู","#ec407a"]], bad:[["เทา","#9e9e9e"],["ม่วง","#7e57c2"]],
+        text:"อารมณ์ดี รักสนุก มีศิลปะ เสน่ห์แรง เรื่องความรักและโชคลาภมักเข้ามาง่าย ข้อควรระวังคือการใช้เงินฟุ่มเฟือย"},
+  sat: {name:"วันเสาร์", planet:"เสาร์ (๗)", color:"#7e57c2", lucky:[["ม่วง","#7e57c2"],["ดำ","#212121"]], bad:[["เขียว","#43a047"]],
+        text:"อดทน หนักแน่น พึ่งพาตัวเอง สู้งานหนัก ยิ่งแก่ยิ่งรุ่ง ข้อควรระวังคือความเครียดและเก็บความรู้สึก"}
+};
+
+/* ===== ความหมายเลขฐาน (ดาวประจำเลข) ===== */
+const ROOT = {
+  1:"เลขของดวงอาทิตย์ ได้แก่ ความเป็นผู้นำ เกียรติยศ ชื่อเสียง เหมาะกับงานที่ต้องตัดสินใจและนำคน",
+  2:"เลขของดวงจันทร์ ได้แก่ เสน่ห์ ความอ่อนโยน ศิลปะ คนรักคนเอ็นดู เหมาะกับงานบริการและงานสร้างสรรค์",
+  3:"เลขของดาวอังคาร ได้แก่ ความขยัน กล้าหาญ ลงมือทำ มีพลังสูง เหมาะกับงานที่ต้องลุย",
+  4:"เลขของดาวพุธ ได้แก่ การเจรจา ค้าขาย การสื่อสาร หัวไว เหมาะกับงานขายและงานพูด",
+  5:"เลขของดาวพฤหัสบดี ได้แก่ สติปัญญา คุณธรรม ผู้ใหญ่อุปถัมภ์ เหมาะกับงานวิชาการและที่ปรึกษา",
+  6:"เลขของดาวศุกร์ ได้แก่ โชคลาภ ความรัก ความสุข ความสวยงาม การเงินคล่องมือ",
+  7:"เลขของดาวเสาร์ ได้แก่ ความอดทน หนักแน่น สู้ชีวิต สำเร็จด้วยความพยายามของตัวเอง",
+  8:"เลขของราหู ได้แก่ ความกล้าเสี่ยง ลาภลอย ไหวพริบ เหมาะกับธุรกิจและการลงทุนที่กล้าได้กล้าเสีย",
+  9:"เลขของเกตุ ได้แก่ สิ่งศักดิ์สิทธิ์คุ้มครอง สัญชาตญาณแม่น โชคแบบไม่คาดฝัน"
+};
+const GRADE_VGOOD = [24,36,42,45,46,50,54,55,56,59,63,64,65];
+const GRADE_GOOD  = [14,15,19,23,32,40,41,44,51,66];
+const GRADE_BAD   = [11,12,13,17,18,22,25,27,29,30,31,33,34,35,37,38,43,47,48,49,52,53,57,58,60,61,62];
+function grade(n){
+  if (GRADE_VGOOD.includes(n)) return {k:"vgood", t:"ดีมาก", s:100, d:"ผลรวมนี้อยู่ในกลุ่มเลขมงคลแรง ส่งเสริมทั้งการงาน การเงิน และความรัก"};
+  if (GRADE_GOOD.includes(n))  return {k:"good",  t:"ดี", s:80, d:"ผลรวมนี้เป็นเลขดี ชีวิตมีคนช่วยเหลือ ทำอะไรมักราบรื่น"};
+  if (GRADE_BAD.includes(n))   return {k:"bad",   t:"ควรระวัง", s:40, d:"ผลรวมนี้ตำราจัดเป็นเลขที่ควรระวัง ชีวิตอาจต้องเหนื่อยหรือเจออุปสรรคบ่อย หากอยากเสริมดวง ลองพิจารณาเปลี่ยนชื่อหรือสะกดใหม่"};
+  return {k:"mid", t:"ปานกลาง", s:60, d:"ผลรวมนี้อยู่ในระดับกลาง ดีหรือร้ายขึ้นอยู่กับความพยายามของตัวเองเป็นหลัก"};
+}
+
+/* ===== เลขชีวิต ===== */
+const LIFE = {
+  1:"ผู้บุกเบิก มีความเป็นตัวของตัวเองสูง เกิดมาเพื่อเป็นผู้นำและเริ่มต้นสิ่งใหม่",
+  2:"ผู้ประสาน ใจดี เข้าใจคน เก่งงานเป็นทีม เป็นที่รักของคนรอบข้าง",
+  3:"นักสร้างสรรค์ ร่าเริง พูดเก่ง มีพรสวรรค์ด้านศิลปะและการสื่อสาร",
+  4:"นักสร้าง มีระเบียบ มั่นคง ทำอะไรเป็นขั้นตอน เชื่อถือได้",
+  5:"นักผจญภัย รักอิสระ ชอบการเปลี่ยนแปลงและการเดินทาง ปรับตัวเก่ง",
+  6:"ผู้ดูแล รักครอบครัว มีความรับผิดชอบสูง ชอบช่วยเหลือผู้อื่น",
+  7:"นักค้นหา ชอบคิดลึก รักความรู้ มีโลกส่วนตัว สัญชาตญาณดี",
+  8:"นักบริหาร ทะเยอทะยาน เก่งเรื่องเงินและอำนาจ มุ่งความสำเร็จ",
+  9:"ผู้ให้ ใจกว้าง มีเมตตา มองโลกกว้าง เหมาะกับงานที่ช่วยเหลือสังคม"
+};
+
+/* ===== ดวงประจำเดือน =====
+   ใช้ 2 ศาสตร์:
+   1) เลขเดือนส่วนตัว (Personal Month) = เลขปีส่วนตัว + เดือนที่ดู → ธีมของเดือน 1–9
+   2) ทักษา: วันศรี (เงินทอง) / วันเดช (การงาน) / วันกาลกิณี (ควรระวัง) ตามวันเกิด */
+const MONTH_TEXT = {
+  1:{theme:"เริ่มต้นใหม่", change:"มีเรื่องใหม่เข้ามาในชีวิต เช่น งานใหม่ โปรเจกต์ใหม่ หรือคนใหม่ เป็นจังหวะดีที่จะเริ่มสิ่งที่ตั้งใจไว้",
+     work:"เหมาะกับการเริ่มงานใหม่และเสนอไอเดีย ผู้ใหญ่เริ่มมองเห็นฝีมือ", money:"มีช่องทางรายได้ใหม่ แต่อาจต้องลงทุนหรือลงแรงก่อน",
+     love:"คนโสดมีโอกาสเจอคนใหม่ คนมีคู่ควรเปิดใจคุยกันมากขึ้น", health:"พลังงานเยอะ แต่ระวังพักผ่อนไม่พอ",
+     caution:["ใจร้อน ตัดสินใจเร็วเกินไป","ขัดแย้งกับผู้ใหญ่เพราะความดื้อ"]},
+  2:{theme:"ความร่วมมือและรอจังหวะ", change:"เรื่องคู่ค้า หุ้นส่วน หรือความสัมพันธ์จะเด่นขึ้นมา บางเรื่องต้องรอ ไม่ควรเร่ง",
+     work:"ทำงานเป็นทีมได้ผลดีกว่าเดินเดี่ยว ใช้การเจรจามากกว่าการชน", money:"เงินเข้าช้ากว่าที่คิด ใจเย็นและอย่ากู้ยืมเพิ่ม",
+     love:"ความรักหวาน เหมาะคุยเรื่องอนาคตกับคนรัก", health:"ระวังความเครียดสะสม นอนไม่หลับ",
+     caution:["อ่อนไหวกับคำพูดคนอื่นจนเสียกำลังใจ","เซ็นสัญญาหรือเอกสารโดยไม่อ่านให้ละเอียด"]},
+  3:{theme:"สังคมและการสื่อสาร", change:"มีงานพบปะผู้คน ออกงาน หรือเดินทางมากขึ้น ชื่อเสียงและการพูดเป็นจุดเด่น",
+     work:"งานขาย งานพูด งานโซเชียลมาแรง ไลฟ์หรือคอนเทนต์มีโอกาสปัง", money:"มีเงินจากงานพิเศษเข้ามา แต่ก็จ่ายไปกับการสังสรรค์เยอะ",
+     love:"เสน่ห์แรง มีคนเข้ามาให้เลือกหลายคน", health:"ระวังกินดื่มเกินพอดี",
+     caution:["พูดพลั้งปากจนมีเรื่อง","ใช้เงินกับความสนุกเกินงบ"]},
+  4:{theme:"วางรากฐานและงานหนัก", change:"งานและภาระเพิ่มขึ้น เป็นเดือนที่ต้องลงแรงเพื่อวางรากฐานให้มั่นคง",
+     work:"ต้องทุ่มเท ผลอาจยังไม่เห็นทันที แต่จะได้ผลในระยะยาว", money:"ควรเก็บออมและวางแผนการเงิน ไม่เหมาะกับการเสี่ยง",
+     love:"ความรักเรียบ ๆ อาจมีเวลาให้กันน้อยลง", health:"ระวังปวดหลัง ปวดคอ ออฟฟิศซินโดรม",
+     caution:["เหนื่อยสะสมจนป่วย","เอกสาร สัญญา หรือเรื่องราชการตกหล่น"]},
+  5:{theme:"ความเปลี่ยนแปลงและการเดินทาง", change:"เป็นเดือนที่มีความเปลี่ยนแปลงชัดที่สุด อาจมีการย้ายที่ เปลี่ยนงาน หรือเดินทางกะทันหัน",
+     work:"มีโอกาสใหม่เข้ามา กล้าลองของใหม่แล้วจะได้ผล", money:"เงินเข้าเร็วออกเร็ว มีลาภลอยแบบคาดไม่ถึง",
+     love:"ตื่นเต้น มีสีสัน แต่ความสัมพันธ์ไม่ค่อยแน่นอน", health:"ระวังอุบัติเหตุระหว่างเดินทาง",
+     caution:["การขับรถและการเดินทาง","ลงทุนหรือเสี่ยงโชคเกินตัว"]},
+  6:{theme:"ครอบครัวและความรับผิดชอบ", change:"เรื่องบ้าน ครอบครัว และคนใกล้ตัวจะเข้ามาเป็นเรื่องหลัก",
+     work:"ได้รับความไว้วางใจให้รับผิดชอบงานมากขึ้น", money:"มีค่าใช้จ่ายเรื่องบ้านหรือครอบครัว แต่โดยรวมยังคล่อง",
+     love:"ความรักมั่นคง เหมาะกับการคบหาจริงจัง", health:"ดูแลสุขภาพตัวเองและคนในบ้าน",
+     caution:["แบกภาระของคนอื่นมากเกินไป","การให้ยืมเงิน"]},
+  7:{theme:"ทบทวนตัวเอง", change:"ชีวิตชะลอลง อยากอยู่กับตัวเอง เหมาะกับการทบทวนและวางแผนใหม่",
+     work:"เหมาะกับการเรียนรู้และวิเคราะห์ ยังไม่ใช่เวลาขยายงาน", money:"ไม่ควรลงทุนก้อนใหญ่ เก็บเงินไว้ก่อน",
+     love:"อาจรู้สึกเหงา หรือห่างกับคนรักชั่วคราว", health:"ระวังความเครียดและอารมณ์ซึม พักผ่อนให้มาก",
+     caution:["คิดมากจนไม่ได้ลงมือ","ถูกหลอกเรื่องเงินหรือการลงทุน"]},
+  8:{theme:"เงิน อำนาจ และผลตอบแทน", change:"สิ่งที่ลงแรงไว้เริ่มออกดอกออกผล มีโอกาสเลื่อนขั้นหรือปิดดีลใหญ่",
+     work:"ผลงานเด่น ผู้ใหญ่ให้การยอมรับ เหมาะเจรจาธุรกิจ", money:"การเงินเด่นที่สุดของปี รายได้ดี",
+     love:"มัวแต่ทำงานจนคนรักน้อยใจ", health:"ทำงานหนักจนพักผ่อนน้อย",
+     caution:["ขัดแย้งเรื่องผลประโยชน์","ใช้อำนาจหรือพูดแรงจนคนไม่พอใจ"]},
+  9:{theme:"ปิดฉากเรื่องเก่า", change:"เรื่องที่ค้างคาจะได้ข้อสรุป บางอย่างจบลงเพื่อเปิดทางให้สิ่งใหม่",
+     work:"เคลียร์งานค้างให้จบ ยังไม่ควรเริ่มอะไรใหญ่", money:"เงินค้างได้คืน แต่มีรายจ่ายเพื่อช่วยเหลือคนอื่น",
+     love:"ความสัมพันธ์ที่ไม่ใช่อาจจบลง ส่วนที่ใช่จะชัดเจนขึ้น", health:"เหนื่อยใจมากกว่าเหนื่อยกาย",
+     caution:["ยึดติดกับเรื่องเก่า","อารมณ์แปรปรวน"]}
+};
+const MONTH_ADVICE = {
+  1:{do:["เริ่มโปรเจกต์หรือแผนที่คิดไว้นาน","เสนอไอเดียกับหัวหน้า หรือสมัครงานใหม่","ตั้งเป้าหมายของเดือนให้ชัดแล้วจดไว้"],
+     dont:["รอให้คนอื่นตัดสินใจแทน","เถียงหัวหน้าหรือผู้ใหญ่ต่อหน้าคนอื่น","ทิ้งงานเก่าค้างไว้กลางทาง"]},
+  2:{do:["หาพันธมิตรหรือคนช่วยงาน","ใช้การเจรจาแทนการชน","ใส่ใจคนรักและครอบครัวให้มากขึ้น"],
+     dont:["เซ็นสัญญาโดยไม่อ่านให้ละเอียด","ค้ำประกันให้ใคร","ตัดสินใจเรื่องสำคัญตอนอารมณ์ไม่ดี"]},
+  3:{do:["ทำคอนเทนต์ ไลฟ์ หรือออกงานพบปะผู้คน","ทักทายลูกค้าเก่าหรือคนรู้จัก","ตั้งงบใช้จ่ายสังสรรค์ไว้ล่วงหน้า"],
+     dont:["นินทาหรือโพสต์ระบายลงโซเชียล","รับปากเกินตัว","รูดบัตรหรือซื้อของตามอารมณ์"]},
+  4:{do:["วางแผนการเงินและเริ่มเก็บออม","จัดระเบียบเอกสารสำคัญ","ยืดเส้นและออกกำลังกายสม่ำเสมอ"],
+     dont:["ลงทุนเสี่ยงสูง","โหมงานจนอดนอน","ทำงานลวก ๆ ให้เสร็จไป"]},
+  5:{do:["ลองช่องทางหรือโอกาสใหม่ที่เข้ามา","ตรวจสภาพรถก่อนเดินทาง","กันเงินสำรองไว้ยามฉุกเฉิน"],
+     dont:["ขับรถเร็ว หรือดื่มแล้วขับ","ทุ่มเงินก้อนกับสิ่งที่ยังไม่รู้จริง","ลาออกโดยไม่มีแผนรองรับ"]},
+  6:{do:["ใช้เวลากับครอบครัว","ซ่อมแซมหรือจัดบ้านให้โล่ง","พาพ่อแม่ไปตรวจสุขภาพ"],
+     dont:["ให้ยืมเงินก้อนใหญ่","รับปากแบกภาระทุกอย่างไว้คนเดียว","เอาความเครียดจากงานไปลงที่บ้าน"]},
+  7:{do:["อ่านหนังสือหรือลงคอร์สเรียน","ทำบุญ ไหว้พระ นั่งสมาธิ","ทบทวนแผนชีวิตและการเงิน"],
+     dont:["ลงทุนตามคำชวนของคนอื่น","หนีปัญหาด้วยเหล้าหรืออบายมุข","เก็บตัวจนตัดขาดคนรอบข้าง"]},
+  8:{do:["เจรจาขึ้นเงินเดือนหรือปิดดีล","ลงทุนอย่างมีแผน","ให้รางวัลคนที่ช่วยงาน"],
+     dont:["โลภหรือเสี่ยงเกินตัว","พูดจาข่มหรือดูถูกคนอื่น","ทิ้งคนรักเพราะมัวแต่ทำงาน"]},
+  9:{do:["เคลียร์หนี้และงานค้างให้จบ","บริจาคของที่ไม่ใช้และทำบุญ","ปรับความเข้าใจกับคนที่เคยผิดใจ"],
+     dont:["เริ่มธุรกิจใหม่ก้อนใหญ่","รื้อฟื้นเรื่องเก่าที่จบไปแล้ว","ตัดสินใจเรื่องใหญ่ตอนจิตใจหดหู่"]}
+};
+const TAKSA_ORDER =["sun","mon","tue","wed","sat","thu","wedn","fri"];
+const JS_DAY = {sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,wedn:3};
+const DAY_SHORT = {sun:"อาทิตย์",mon:"จันทร์",tue:"อังคาร",wed:"พุธ",thu:"พฤหัสฯ",fri:"ศุกร์",sat:"เสาร์",wedn:"พุธ"};
+function taksaFrom(dk, pos){ const i = TAKSA_ORDER.indexOf(dk); return TAKSA_ORDER[(i+pos)%8]; } // pos: 2=เดช 3=ศรี 7=กาลกิณี
+function datesOn(yCE, m, jsDay){ const out=[]; const n=new Date(yCE,m,0).getDate(); for(let d=1;d<=n;d++) if(new Date(yCE,m-1,d).getDay()===jsDay) out.push(d); return out; }
+
+function monthOptions(){ // เดือนนี้ + อีก 3 เดือน, ค่าเริ่มต้น = เดือนหน้า
+  const now = new Date(); let html = "";
+  for (let i=0;i<4;i++){
+    const t = new Date(now.getFullYear(), now.getMonth()+i, 1);
+    const v = t.getFullYear()+"-"+(t.getMonth()+1);
+    html += `<option value="${v}" ${i===1?"selected":""}>${MONTHS[t.getMonth()]} ${t.getFullYear()+543}</option>`;
+  }
+  return html;
+}
+
+function renderMonth(){
+  const c = window._ctx; if (!c) return;
+  const sel = document.getElementById('msel');
+  const [ty, tm] = sel.value.split("-").map(Number);
+  const py = reduce(reduce(c.d) + reduce(c.m) + reduce(ty));   // เลขปีส่วนตัว
+  const pm = reduce(py + tm);                                    // เลขเดือนส่วนตัว
+  const M = MONTH_TEXT[pm], A = MONTH_ADVICE[pm];
+  const sri = taksaFrom(c.dk,3), dech = taksaFrom(c.dk,2), kk = taksaFrom(c.dk,7);
+  const sriD = datesOn(ty,tm,JS_DAY[sri]), dechD = datesOn(ty,tm,JS_DAY[dech]), kkD = datesOn(ty,tm,JS_DAY[kk]);
+  const lucky = [...new Set([pm, c.root])].join(", ");
+  const mName = MONTHS[tm-1];
+  document.getElementById('mbody').innerHTML = `
+    <div class="center" style="margin:8px 0 2px;color:var(--muted);font-size:14px">ธีมของเดือน${mName}</div>
+    <div class="center" style="font-size:22px;font-weight:600;color:var(--gold2)">${M.theme}</div>
+    <div class="center" style="font-size:13px;color:var(--muted)">เลขเดือนส่วนตัว ${pm}</div>
+    <p class="t"><b style="color:var(--gold)">🔄 ความเปลี่ยนแปลง:</b> ${M.change}</p>
+    <ul class="mlist">
+      <li><b>💼 การงาน:</b> ${M.work}</li>
+      <li><b>💰 การเงิน:</b> ${M.money}</li>
+      <li><b>❤️ ความรัก:</b> ${M.love}</li>
+      <li><b>🩺 สุขภาพ:</b> ${M.health}</li>
+    </ul>
+    <label style="margin-top:12px;color:var(--bad)">⚠️ เรื่องที่ต้องระวัง</label>
+    <ul class="mlist warn">
+      ${M.caution.map(x=>`<li>• ${x}</li>`).join("")}
+      <li>• วัน${DAY_SHORT[kk]}เป็นวันกาลกิณีของคุณ ไม่ควรเริ่มเรื่องสำคัญ เซ็นสัญญา หรือลงทุนในวันนี้</li>
+    </ul>
+    <label style="margin-top:12px;color:var(--good)">✅ ควรทำเพิ่มเดือนนี้</label>
+    <ul class="mlist">
+      ${A.do.map(x=>`<li>✔️ ${x}</li>`).join("")}
+      <li>✔️ เริ่มเรื่องเงิน ค้าขาย หรือทำบุญในวัน${DAY_SHORT[sri]} (วันศรีของคุณ)</li>
+      <li>✔️ ใส่สี${DAYS[sri].lucky[0][0]}เสริมเรื่องเงิน และสี${DAYS[dech].lucky[0][0]}เสริมเรื่องงาน</li>
+    </ul>
+    <label style="margin-top:12px;color:var(--bad)">⛔ ห้ามทำเด็ดขาด</label>
+    <ul class="mlist warn">
+      ${A.dont.map(x=>`<li>✖️ ${x}</li>`).join("")}
+      <li>✖️ เซ็นสัญญา ลงทุน หรือเริ่มงานใหม่ในวัน${DAY_SHORT[kk]}</li>
+      <li>✖️ ใส่สี${DAYS[c.dk].bad.map(x=>x[0]).join("หรือ")}ไปงานสำคัญ (สีกาลกิณีของคนเกิด${DAYS[c.dk].name})</li>
+    </ul>
+    <label style="margin-top:12px">💰 วันเงินทอง (วันศรี: ${DAY_SHORT[sri]}) เหมาะกับการค้าขาย เปิดร้าน ขอเงิน</label>
+    <div class="dates">${sriD.map(d=>`<span class="dt g">${d}</span>`).join("")}</div>
+    <label>💼 วันการงาน (วันเดช: ${DAY_SHORT[dech]}) เหมาะกับการเจรจา สมัครงาน ขอเลื่อนขั้น</label>
+    <div class="dates">${dechD.map(d=>`<span class="dt w">${d}</span>`).join("")}</div>
+    <label style="color:var(--bad)">⛔ วันควรระวัง (วันกาลกิณี: ${DAY_SHORT[kk]})</label>
+    <div class="dates">${kkD.map(d=>`<span class="dt r">${d}</span>`).join("")}</div>
+    <label style="margin-top:12px">🎨 สีเสริมดวงเดือนนี้</label>
+    <div class="colors">
+      <div class="chip"><span class="dot" style="background:${DAYS[sri].color}"></span>${DAYS[sri].lucky[0][0]} (เงินทอง)</div>
+      <div class="chip"><span class="dot" style="background:${DAYS[dech].color}"></span>${DAYS[dech].lucky[0][0]} (การงาน)</div>
+    </div>
+    <p class="t">🍀 เลขนำโชคประจำเดือน: <b style="color:var(--gold2);font-size:20px">${lucky}</b></p>`;
+  window._monthShare = `\n📆 ดวงเดือน${mName}: ${M.theme}`;
+}
+
+/* ===== เลขนำโชค / เลขเด็ดงวดนี้ =====
+   เลขประจำตัว = เลขฐานชื่อ + เลขดาววันเกิด + เลขชีวิต + ตัวเลขในผลรวมชื่อ
+   เลขเด็ดงวด = สุ่มแบบมีสูตร (seed จากชื่อ + วันเกิด + วันที่หวยออก) → คนเดิม งวดเดิม ได้เลขเดิมเสมอ */
+const PLANET_NUM = {sun:1,mon:2,tue:3,wed:4,thu:5,fri:6,sat:7,wedn:8};
+function hashStr(s){ let h=2166136261; for (const c of s){ h^=c.codePointAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ return function(){ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function nextDraw(){ // หวยรัฐบาลออกวันที่ 1 และ 16 (ยกเว้น 1 ม.ค.→30 ธ.ค., 16 ม.ค.→17 ม.ค., 1 พ.ค.→2 พ.ค.)
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const list = [];
+  for (let k=0;k<3;k++){
+    const t = new Date(now.getFullYear(), now.getMonth()+k, 1), y=t.getFullYear(), m=t.getMonth();
+    for (const d of [1,16]){
+      let dt = new Date(y,m,d);
+      if (m===0 && d===1)  dt = new Date(y-1,11,30);
+      if (m===0 && d===16) dt = new Date(y,0,17);
+      if (m===4 && d===1)  dt = new Date(y,4,2);
+      list.push(dt);
+    }
+  }
+  return list.filter(x=>x>=today).sort((a,b)=>a-b)[0];
+}
+function renderLotto(){
+  const c = window._ctx; if (!c) return;
+  const draw = nextDraw();
+  const drawTxt = `${draw.getDate()} ${MONTHS[draw.getMonth()]} ${draw.getFullYear()+543}`;
+  const pool = [...new Set([c.root, PLANET_NUM[c.dk], c.life, ...String(c.sAll).split("").map(Number)])];
+  const r = rng(hashStr(c.f+c.l+c.d+"/"+c.m+"/"+c.yCE+"@"+draw.toDateString()));
+  const pick = () => pool[Math.floor(r()*pool.length)];
+  const two = new Set();
+  while (two.size < 3){ let a = String(pick()), b = String(Math.floor(r()*10)); two.add(r()<0.5 ? a+b : b+a); }
+  const three = new Set();
+  while (three.size < 2){
+    const ds = [pick(), Math.floor(r()*10), Math.floor(r()*10)];
+    for (let i=2;i>0;i--){ const j=Math.floor(r()*(i+1)); [ds[i],ds[j]]=[ds[j],ds[i]]; }
+    three.add(ds.join(""));
+  }
+  window._lotto = {two:[...two], three:[...three], drawTxt};
+  return `
+    <label>⭐ เลขประจำตัว (ใช้ได้ทุกงวด)</label>
+    <div class="lotto">${pool.map(n=>`<div class="ball s">${n}</div>`).join("")}</div>
+    <p class="t" style="font-size:13px;color:var(--muted)">มาจากเลขฐานชื่อ ${c.root} · เลขดาววันเกิด ${PLANET_NUM[c.dk]} · เลขชีวิต ${c.life} · ผลรวมชื่อ ${c.sAll}</p>
+    <label style="margin-top:12px">🎯 เลขเด็ดงวด ${drawTxt}: 2 ตัว</label>
+    <div class="lotto">${[...two].map(n=>`<div class="ball">${n}</div>`).join("")}</div>
+    <label>🎯 3 ตัว</label>
+    <div class="lotto">${[...three].map(n=>`<div class="ball">${n}</div>`).join("")}</div>
+    <p class="t" style="font-size:13px;color:var(--muted);text-align:center">ชื่อเดิม วันเกิดเดิม งวดเดิม จะได้เลขเดิมเสมอ · เพื่อความบันเทิง ซื้อแต่พอดี 🙏</p>`;
+}
+
+/* ===== ราศี (แบบไทย/นิรายนะ) ===== */
+const ZODIAC = [ // [เดือนเริ่ม, วันเริ่ม, ชื่อ, ธาตุ, ลักษณะ]
+  [1,14,"ราศีมังกร ♑","ธาตุดิน","ขยัน มีความรับผิดชอบ มุ่งมั่นเป้าหมายระยะยาว"],
+  [2,13,"ราศีกุมภ์ ♒","ธาตุลม","ความคิดแปลกใหม่ รักอิสระ เป็นมิตรกับทุกคน"],
+  [3,14,"ราศีมีน ♓","ธาตุน้ำ","อ่อนโยน จินตนาการสูง เห็นอกเห็นใจผู้อื่น"],
+  [4,13,"ราศีเมษ ♈","ธาตุไฟ","กล้าหาญ ใจร้อน ชอบเป็นที่หนึ่ง"],
+  [5,15,"ราศีพฤษภ ♉","ธาตุดิน","หนักแน่น รักความมั่นคง ชอบความสวยงาม"],
+  [6,15,"ราศีเมถุน ♊","ธาตุลม","ช่างพูด หัวไว อยากรู้อยากเห็น"],
+  [7,15,"ราศีกรกฎ ♋","ธาตุน้ำ","รักครอบครัว อ่อนไหว ใส่ใจคนรอบตัว"],
+  [8,17,"ราศีสิงห์ ♌","ธาตุไฟ","มั่นใจ ชอบเป็นจุดสนใจ ใจกว้าง"],
+  [9,17,"ราศีกันย์ ♍","ธาตุดิน","ละเอียด รอบคอบ ช่างวิเคราะห์"],
+  [10,17,"ราศีตุลย์ ♎","ธาตุลม","รักความยุติธรรม มีเสน่ห์ ชอบความสมดุล"],
+  [11,16,"ราศีพิจิก ♏","ธาตุน้ำ","ลึกลับ มุ่งมั่น รักจริงเกลียดจริง"],
+  [12,16,"ราศีธนู ♐","ธาตุไฟ","มองโลกแง่ดี รักการเดินทาง ตรงไปตรงมา"]
+];
+function zodiacOf(m,d){
+  let z = ZODIAC[ZODIAC.length-1]; // ก่อน 14 ม.ค. = ธนู
+  for (const r of ZODIAC){ if (m > r[0] || (m === r[0] && d >= r[1])) z = r; }
+  return z;
+}
+
+/* ===== ฟังก์ชันคำนวณ ===== */
+const clean = s => (s||"").replace(/\s+/g,"");
+function nameSum(s){ let t=0; for (const c of clean(s)) t += (VAL[c]||0); return t; }
+function reduce(n){ while (n > 9) n = String(n).split("").reduce((a,b)=>a+ +b,0); return n; }
+const hasThai = s => /[\u0E01-\u0E2E]/.test(s);
+
+function dayKey(d,m,yCE,time){
+  const dt = new Date(yCE, m-1, d);
+  if (time === "dawn") dt.setDate(dt.getDate()-1);         // ก่อน 6 โมงเช้า = วันก่อนหน้า
+  const k = ["sun","mon","tue","wed","thu","fri","sat"][dt.getDay()];
+  if (k === "wed" && (time === "eve" || time === "dawn")) return "wedn";
+  return k;
+}
+
+function lettersHTML(s, kk){
+  return [...clean(s)].map(c=>{
+    const bad = kk.includes(c);
+    return `<div class="ch ${bad?'kk':''}">${c}<small>${VAL[c]||0}</small></div>`;
+  }).join("");
+}
+
+/* ===== ดูดวง ===== */
+function go(){
+  const err = document.getElementById('err');
+  const f = document.getElementById('fname').value.trim();
+  const l = document.getElementById('lname').value.trim();
+  const d = +dd.value, m = +mm.value, yBE = +yy.value, time = document.getElementById('tt').value;
+  if (!f || !l)            return err.textContent = "กรุณากรอกชื่อและนามสกุล";
+  if (!hasThai(f+l))        return err.textContent = "กรุณากรอกชื่อเป็นภาษาไทย";
+  if (!d || !m || !yBE)     return err.textContent = "กรุณาเลือกวันเดือนปีเกิดให้ครบ";
+  const yCE = yBE - 543;
+  const test = new Date(yCE, m-1, d);
+  if (test.getMonth() !== m-1) return err.textContent = "วันที่ไม่ถูกต้อง เช่น เดือนนี้ไม่มีวันที่ " + d;
+  err.textContent = "";
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+
+  // คำนวณ
+  const sF = nameSum(f), sL = nameSum(l), sAll = sF + sL;
+  const gF = grade(sF), gAll = grade(sAll);
+  const dk = dayKey(d,m,yCE,time), day = DAYS[dk];
+  const kk = KALAKINI[dk];
+  const kkFound = [...new Set([...clean(f)].filter(c=>kk.includes(c)))];
+  const life = reduce(String(d)+String(m)+String(yCE));
+  const z = zodiacOf(m,d);
+
+  // คะแนนรวม (เพื่อความสนุก)
+  let score = Math.round(gF.s*0.4 + gAll.s*0.4 + (kkFound.length ? 0 : 20)*1);
+  score = Math.min(99, Math.max(35, score));
+  const stars = "★".repeat(Math.round(score/20)) + "☆".repeat(5-Math.round(score/20));
+  window._share = `🔮 ดวงชื่อของฉัน ${f} ${l}\nผลรวม ${sAll} (${gAll.t}) · เกิด${day.name} · ${z[2]}\nคะแนนดวง ${score}/100 ${stars}\nลองดูดวงของคุณ 👉`;
+
+  const res = document.getElementById('result');
+  res.innerHTML = `
+  <div class="card fade center">
+    <div style="font-size:15px;color:var(--muted)">ดวงของ</div>
+    <div style="font-size:22px;font-weight:600;color:var(--gold2)">${f} ${l}</div>
+    <div style="font-size:14px;color:var(--muted);margin-top:2px">เกิด${day.name}ที่ ${d} ${MONTHS[m-1]} ${yBE}</div>
+    <div class="score"><i id="bar" style="width:0%"></i></div>
+    <div style="font-size:20px;color:var(--gold)">${stars} <span style="font-size:16px;color:var(--gold2)">${score}/100</span></div>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">📆 ดวงประจำเดือน</div>
+    <select id="msel" onchange="renderMonth()">${monthOptions()}</select>
+    <div id="mbody"></div>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">🍀 เลขนำโชค</div>
+    <div id="lbody"></div>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">🔢 เลขศาสตร์ชื่อ-นามสกุล</div>
+    <div class="nums">
+      <div><b>${sF}</b><span>ชื่อ</span></div>
+      <div><b>${sL}</b><span>นามสกุล</span></div>
+      <div><b>${sAll}</b><span>รวม</span></div>
+    </div>
+    <div class="center" style="margin-top:6px">ผลรวมทั้งหมด <span class="badge b-${gAll.k}">${gAll.t}</span></div>
+    <p class="t">${gAll.d}</p>
+    <p class="t">เลขฐานของคุณคือ <b style="color:var(--gold2)">${reduce(sAll)}</b>: ${ROOT[reduce(sAll)]}</p>
+    <p class="t" style="color:var(--muted)">ผลรวมเฉพาะชื่อจริง ${sF} <span class="badge b-${gF.k}">${gF.t}</span></p>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">🪷 ทักษา: อักษรกาลกิณีในชื่อ</div>
+    <div class="letters">${lettersHTML(f, kk)}</div>
+    ${kkFound.length
+      ? `<p class="t">ชื่อมีอักษรกาลกิณีของคนเกิด${day.name} ได้แก่ <b style="color:var(--bad)">${kkFound.join(" ")}</b> (ช่องสีแดง) ตามตำราเชื่อว่าจะทำให้มีอุปสรรคหรือคนไม่สนับสนุน หากจะตั้งชื่อใหม่ควรเลี่ยงอักษรเหล่านี้</p>`
+      : `<p class="t"><span class="badge b-vgood">ไม่มีกาลกิณี</span> ชื่อของคุณไม่มีอักษรกาลกิณีของคนเกิด${day.name} ถือว่าเป็นมงคล</p>`}
+    <p class="t" style="color:var(--muted);font-size:13px">อักษรกาลกิณีของคนเกิด${day.name}: ${[...kk].join(" ")}</p>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">📅 ดวงคนเกิด${day.name}</div>
+    <p class="t">ดาวประจำวัน: ${day.planet}</p>
+    <p class="t">${day.text}</p>
+    <label style="margin-top:12px">สีมงคล</label>
+    <div class="colors">${day.lucky.map(c=>`<div class="chip"><span class="dot" style="background:${c[1]}"></span>${c[0]}</div>`).join("")}</div>
+    <label>สีกาลกิณี (ควรเลี่ยง)</label>
+    <div class="colors">${day.bad.map(c=>`<div class="chip"><span class="dot" style="background:${c[1]}"></span>${c[0]}</div>`).join("")}</div>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">🌟 เลขชีวิต (Life Path)</div>
+    <div class="big">${life}</div>
+    <p class="t">${LIFE[life]}</p>
+  </div>
+
+  <div class="card fade">
+    <div class="sec-title">♈ ราศีเกิด</div>
+    <div class="center" style="font-size:22px;color:var(--gold2);font-weight:600">${z[2]}</div>
+    <div class="center" style="color:var(--muted);font-size:14px">${z[3]}</div>
+    <p class="t">${z[4]}</p>
+  </div>
+
+  <button class="main" onclick="share()">📤 แชร์ดวงให้เพื่อน</button>
+  <button class="ghost" onclick="again()">🔄 ดูดวงคนอื่น</button>
+  <div class="foot">ผลทำนายเพื่อความบันเทิง โปรดใช้วิจารณญาณ</div>`;
+
+  document.getElementById('form').style.display = "none";
+  res.style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+  window._ctx = {d, m, dk, root: reduce(sAll), f, l, yCE, sAll, life};
+  renderMonth();
+  document.getElementById('lbody').innerHTML = renderLotto();
+  setTimeout(()=>{ document.getElementById('bar').style.width = score+"%"; }, 100);
+}
+
+function again(){
+  document.getElementById('result').style.display = "none";
+  document.getElementById('form').style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function share(){
+  const url = "https://t.me/share/url?url=" + encodeURIComponent(BOT_LINK) + "&text=" + encodeURIComponent((window._share || "").replace("\nลองดูดวง", (window._monthShare||"") + (window._lotto ? `\n🍀 เลขเด็ดงวด ${window._lotto.drawTxt}: ${window._lotto.two.join(" ")}` : "") + "\nลองดูดวง"));
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+}
+</script>
+</body>
+</html>

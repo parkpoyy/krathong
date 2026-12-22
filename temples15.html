@@ -56,6 +56,8 @@ input::placeholder{color:rgba(255,255,255,.5)}
 #lobby h1{margin:0;text-align:center;font-size:24px;color:#ffe08a;text-shadow:0 0 14px rgba(255,170,40,.9)}
 #lobby p{margin:4px 0 14px;text-align:center;font-size:14px;color:#ffd9a0}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}
+#duangbtn{display:block;max-width:560px;margin:16px auto 0;padding:14px 10px;border-radius:14px;border:2px solid #e0ad48;background:linear-gradient(135deg,#3b1366,#1a0b2e);box-shadow:0 0 14px rgba(255,180,60,.35);color:#ffe08a;font:inherit;font-size:18px;font-weight:600;text-align:center;text-decoration:none}
+#duangbtn small{display:block;font-size:13px;font-weight:400;color:#ffd9a0;margin-top:2px}
 
 .card{position:relative;border-radius:14px;overflow:hidden;border:2px solid #e0ad48;background:#2a0707;box-shadow:0 0 14px rgba(255,180,60,.35);color:#fff;font:inherit;padding:0;cursor:pointer;display:flex;flex-direction:column}
 .card .ph{position:relative;aspect-ratio:3/4;background:#2a0707 center/cover no-repeat}
@@ -72,7 +74,7 @@ input::placeholder{color:rgba(255,255,255,.5)}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="lobby"><h1>🙏 ไหว้พระ 9 วัด 🙏</h1><p>เลือกวัดที่ต้องการเข้าไปกราบไหว้</p><div id="grid"></div></div>
+<div id="lobby"><h1>🙏 ไหว้พระ 9 วัด 🙏</h1><p>เลือกวัดที่ต้องการเข้าไปกราบไหว้</p><div id="grid"></div><a id="duangbtn" href="duang.html">🔮 ดูดวงชื่อ-วันเกิด<small>เลขศาสตร์ · ดวงประจำเดือน · เลขนำโชค</small></a></div>
 <button id="home">🏠 วัดอื่น</button>
 <div id="top"><div id="title" style="display:none">🙏 วัดมะขาม 🙏</div><div id="tags"></div><div id="sub"></div><div id="count">กำลังโหลด…</div></div>
 <div id="toasts"></div>
