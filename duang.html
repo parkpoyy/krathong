@@ -7,20 +7,23 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg1:#1a0b2e;--bg2:#2d1457;--gold:#f5c96a;--gold2:#ffe7a8;--text:#f3ecff;--muted:#bfaee0;--card:rgba(255,255,255,.07);--line:rgba(245,201,106,.35);--bad:#ff7b8a;--good:#7be3a6}
+  :root{--bg1:#160202;--bg2:#3d0a07;--gold:#f5c96a;--gold2:#ffe7a8;--text:#fff4e3;--muted:#e3b98e;--card:rgba(70,10,6,.55);--line:rgba(245,201,106,.6);--bad:#ff7b8a;--good:#7be3a6}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Kanit',sans-serif;font-weight:300;color:var(--text);min-height:100vh;
-    background:radial-gradient(circle at 20% 0%,#4a1f8a 0%,transparent 45%),radial-gradient(circle at 90% 30%,#3b1366 0%,transparent 40%),linear-gradient(180deg,var(--bg1),var(--bg2));
+    background:radial-gradient(circle at 50% -5%,#8a1c0c 0%,transparent 50%),radial-gradient(circle at 90% 40%,#5a0f08 0%,transparent 40%),linear-gradient(180deg,var(--bg1),var(--bg2));
     background-attachment:fixed;padding:18px 16px 40px}
-  .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 10%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff7,transparent),radial-gradient(1px 1px at 85% 75%,#fff8,transparent),radial-gradient(1px 1px at 25% 85%,#fff6,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#ffe7a8aa,transparent);z-index:-1}
+  .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 10%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff7,transparent),radial-gradient(1px 1px at 85% 75%,#fff8,transparent),radial-gradient(1px 1px at 25% 85%,#fff6,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#ffe7a8aa,transparent),radial-gradient(1.5px 1.5px at 15% 50%,#ffd27acc,transparent),radial-gradient(1px 1px at 92% 55%,#ffd27aaa,transparent);z-index:-1}
   .wrap{max-width:480px;margin:0 auto}
-  h1{text-align:center;font-weight:600;font-size:26px;color:var(--gold);letter-spacing:.5px;text-shadow:0 0 18px #f5c96a55}
+  h1{text-align:center;font-weight:600;font-size:26px;color:var(--gold);letter-spacing:.5px;text-shadow:0 0 18px #f5c96a99,0 2px 2px #000}
   .sub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 18px}
-  .moon{text-align:center;font-size:44px;filter:drop-shadow(0 0 14px #f5c96a88)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+  .moon{text-align:center;font-size:48px;filter:drop-shadow(0 0 18px #ffb84dcc);animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);outline:1px solid rgba(245,201,106,.25);outline-offset:-6px;border-radius:18px;padding:18px 16px;margin-bottom:14px;backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(245,170,60,.15),inset 0 0 30px rgba(0,0,0,.35)}
+  .card::before,.card::after{content:'✦';position:absolute;top:4px;color:var(--gold);font-size:12px;opacity:.85}
+  .card::before{left:10px}.card::after{right:10px}
   label{display:block;font-size:14px;color:var(--gold2);margin:10px 0 6px}
   input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:var(--text);font-family:inherit;font-size:16px;outline:none}
-  select option{background:#2d1457;color:#fff}
+  select option{background:#3d0a07;color:#fff}
   input:focus,select:focus{border-color:var(--gold)}
   .row{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:8px}
   .hint{font-size:12px;color:var(--muted);margin-top:4px}
@@ -64,7 +67,7 @@
   .lotto{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
   .ball{min-width:64px;padding:10px 12px;border-radius:16px;text-align:center;font-size:30px;font-weight:600;color:#2a1300;
     background:radial-gradient(circle at 30% 25%,#fff6d6,#f5c96a 55%,#c9871c);box-shadow:0 4px 14px #f5c96a55;letter-spacing:2px}
-  .ball.s{font-size:24px;min-width:52px;background:radial-gradient(circle at 30% 25%,#ffffff,#d9c8ff 55%,#8d6ad8);color:#1a0b2e}
+  .ball.s{font-size:24px;min-width:52px;background:radial-gradient(circle at 30% 25%,#ffd6c8,#d23a24 55%,#7a1208);color:#fff}
   .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
   .fade{animation:fade .6s ease both}
   @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -75,7 +78,7 @@
 <div class="wrap">
   <a href="temples15.html" style="display:inline-block;margin-bottom:6px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);color:var(--gold2);text-decoration:none;font-size:14px">🙏 กลับไปไหว้พระ 9 วัด</a>
   <div class="moon">🔮</div>
-  <h1>ดูดวงชื่อ-วันเกิด</h1>
+  <h1>✦ ดูดวงชื่อ-วันเกิด ✦</h1>
   <div class="sub">เลขศาสตร์ · ทักษา · ดวงวันเกิด · เลขชีวิต · ราศี</div>
 
   <!-- ฟอร์มกรอกข้อมูล -->
@@ -111,7 +114,7 @@ const BOT_LINK = "https://t.me/watmakham_bot"; // ← เปลี่ยนเ�
 
 /* ===== Telegram ===== */
 const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor('#1a0b2e'); tg.setBackgroundColor('#1a0b2e'); }catch(e){} }
+if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor('#160202'); tg.setBackgroundColor('#160202'); }catch(e){} }
 
 /* ===== ตัวเลือกวันเดือนปี ===== */
 const MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
